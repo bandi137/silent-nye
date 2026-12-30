@@ -9,15 +9,18 @@ const PTS = 10, PEN = 5, MAXF = 10; // ugyanazok, mint a játékban
 
 const env = end => process.env[Object.keys(process.env).find(k => k.endsWith(end)) || ''];
 
+// reason: titkot nem tartalmazó jelzés a hibakereséshez
+const fail = (msg, reason) => Object.assign(new Error(msg), { reason });
+
 async function redis(...cmds) {
   const url = env('KV_REST_API_URL') || env('REDIS_REST_URL');
   const token = env('KV_REST_API_TOKEN') || env('REDIS_REST_TOKEN');
-  if (!url || !token) throw new Error('Nincs bekötve az adatbázis (hiányzó környezeti változók).');
+  if (!url || !token) throw fail('Nincs bekötve az adatbázis (hiányzó környezeti változók).', env('REDIS_URL') || env('KV_URL') ? 'no-rest-api' : 'no-database');
   const r = await fetch(url.replace(/\/$/, '') + '/pipeline', {
     method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds)
   });
-  if (!r.ok) throw new Error('Adatbázishiba: ' + r.status);
-  return (await r.json()).map(x => { if (x.error) throw new Error(x.error); return x.result; });
+  if (!r.ok) throw fail('Adatbázishiba: ' + r.status, 'http-' + r.status);
+  return (await r.json()).map(x => { if (x.error) throw fail(x.error, 'command'); return x.result; });
 }
 
 const TOP = ['ZRANGE', KEY, 0, 9, 'REV', 'WITHSCORES'];
@@ -64,6 +67,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ name, rank: rank === null ? null : rank + 1, best: best === null ? score : Number(best), top: rows(top) });
   } catch (e) {
     console.error(e);
-    return res.status(503).json({ error: 'down' });
+    return res.status(503).json({ error: 'down', reason: e.reason || 'connection' });
   }
 }
