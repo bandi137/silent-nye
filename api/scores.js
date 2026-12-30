@@ -50,9 +50,8 @@ export default async function handler(req, res) {
 
     const name = cleanName(b.name);
     if (!name) return res.status(400).json({ error: 'name' });
-    if (!int(b.defused, 0, 5000) || !int(b.frights, 0, MAXF) || !/^[0-9a-f-]{36}$/.test(b.game || '')) return res.status(400).json({ error: 'invalid' });
+    if (!int(b.defused, 1, 5000) || !int(b.frights, 0, MAXF) || !/^[0-9a-f-]{36}$/.test(b.game || '')) return res.status(400).json({ error: 'invalid' });
     const score = b.defused * PTS - b.frights * PEN;
-    if (score <= 0) return res.status(400).json({ error: 'invalid' });
 
     // Egy játék csak egyszer küldhető be, és a találatoknak bele kell férniük az eltelt időbe.
     const [t0] = await redis(['GETDEL', 'csendes:jatek:' + b.game]);

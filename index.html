@@ -88,7 +88,7 @@ h1{font-size:clamp(36px,7vw,60px)}h2{font-size:clamp(30px,5vw,44px)}
 .how label{display:flex;gap:10px;align-items:center;min-height:44px}
 .how input{width:22px;height:22px;accent-color:var(--coral);flex:none}
 .how small{font-size:15px;display:block;color:var(--snow)}
-#over,#pause{background:#1c1842e6}
+#over,#pause,#lb{background:#1c1842e6}
 #langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
 #langs button{min-height:44px;padding:6px 14px;font-size:16px;background:#1c1842b0;color:var(--cream)}
 @media(max-width:480px){#langs{gap:4px}#langs button{padding:6px 9px;font-size:15px}}
@@ -100,15 +100,14 @@ h1{font-size:clamp(36px,7vw,60px)}h2{font-size:clamp(30px,5vw,44px)}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
 #goPet{width:190px;height:170px}
 .board{background:var(--night);border-radius:20px;padding:14px 20px;margin:0 auto 16px;text-align:left}
-#start .board{margin:16px auto 0}
 .board ol{margin:6px 0 0;padding:0;list-style:none;columns:2 240px;column-gap:40px}
 .board li{display:flex;gap:10px;break-inside:avoid;padding:3px 8px;border-radius:8px;font-variant-numeric:tabular-nums}
 .board li i{font-style:normal;width:1.6em;text-align:right;color:var(--snow)}
 .board li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board li.me{background:var(--coral);color:var(--night)}.board li.me i{color:inherit}
 #send{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
-#nick{font:700 17px "Baloo 2","Nunito",system-ui,sans-serif;width:230px;min-height:46px;border-radius:14px;border:0;padding:8px 14px;background:var(--cream);color:var(--night)}
-#nick::placeholder{color:#6d6590}
+.nick{font:700 17px "Baloo 2","Nunito",system-ui,sans-serif;width:230px;min-height:46px;border-radius:14px;border:0;padding:8px 14px;background:var(--cream);color:var(--night)}
+.nick::placeholder{color:#6d6590}
 #sendMsg{min-height:1.5em}
 #bAgain,#bCont{background:var(--coral)}
 </style>
@@ -120,20 +119,21 @@ h1{font-size:clamp(36px,7vw,60px)}h2{font-size:clamp(30px,5vw,44px)}
       <button id="pDog"><canvas width="400" height="340"></canvas><span data-t="dog"></span></button>
       <button id="pCat"><canvas width="400" height="340"></canvas><span data-t="cat"></span></button>
     </div>
+    <div class="row me"><input class="nick" id="nickA" maxlength="16" autocomplete="nickname"><button type="button" id="bBoard" data-t="board"></button></div>
     <div class="how">
       <ul><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li><li data-t="how4"></li></ul>
       <label><input type="checkbox" id="calm"> <span data-t="calm"></span></label>
       <small data-t="warn"></small>
     </div>
-    <div class="board" id="topA" hidden><b data-t="board"></b><ol></ol></div>
   </div></section>
+  <section class="scr" id="lb" role="dialog" aria-modal="true" hidden><div><h2 data-t="board"></h2><p id="lbMsg" role="status"></p><div class="board" id="topA"><ol></ol></div><div class="row"><button id="bLbClose" data-t="close"></button></div></div></section>
   <section class="scr" id="pause" hidden><div><h2 data-t="pause"></h2><p data-t="pauseText"></p><div class="row"><button id="bCont" data-t="resume"></button><button id="bQuit" data-t="quit"></button></div></div></section>
   <section class="scr" id="over" hidden><div>
     <canvas id="goPet" width="380" height="340"></canvas>
     <h2 id="goT"></h2><p id="goP"></p>
     <div class="stats"><div><b id="sS"></b><span data-t="points"></span></div><div><b id="sD"></b><span data-t="defused"></span></div><div><b id="sB"></b><span data-t="best"></span></div></div>
-    <div id="online" hidden>
-      <form id="send"><input id="nick" maxlength="16" autocomplete="nickname" ><button data-t="submit"></button></form>
+    <div id="online">
+      <form id="send"><input class="nick" id="nick" maxlength="16" autocomplete="nickname" ><button data-t="submit"></button></form>
       <p id="sendMsg" role="status"></p>
       <div class="board" id="topB"><b data-t="board"></b><ol></ol></div>
     </div>
@@ -625,16 +625,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='pl
 /* ---------- közös ranglista (api/scores.js); ha nem érhető el, a játék nélküle is megy ---------- */
 const API='/api/scores';let gameId=null,online=false;
 const api=async body=>{const r=await fetch(API,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),j=await r.json();if(!r.ok)throw new Error(j.error||'');return j};
-let lastTop=null;const board=(top,me)=>{online=true;lastTop=top;for(const id of['topA','topB']){const ol=$(id).querySelector('ol');ol.replaceChildren(...top.map((e,i)=>{const li=document.createElement('li'),n=document.createElement('i'),s=document.createElement('span'),b=document.createElement('b');n.textContent=i+1+'.';s.textContent=e.name;b.textContent=e.score;li.append(n,s,b);if(e.name===me)li.className='me';return li}));if(!top.length){const li=document.createElement('li');li.textContent=L10.empty;ol.append(li)}}$('topA').hidden=false};
-const loadBoard=()=>api().then(j=>board(j.top)).catch(()=>{});
+let lastTop=null;const board=(top,me)=>{online=true;lastTop=top;for(const id of['topA','topB']){const ol=$(id).querySelector('ol');ol.replaceChildren(...top.map((e,i)=>{const li=document.createElement('li'),n=document.createElement('i'),s=document.createElement('span'),b=document.createElement('b');n.textContent=i+1+'.';s.textContent=e.name;b.textContent=String(e.score).replace('-','−');li.append(n,s,b);if(e.name===me)li.className='me';return li}));if(!top.length){const li=document.createElement('li');li.textContent=L10.empty;ol.append(li)}$(id).hidden=false}};
+const loadBoard=()=>api().then(j=>{board(j.top);return true}).catch(()=>{online=false;$('topA').hidden=$('topB').hidden=true;return false});
+const openBoard=async()=>{$('lb').hidden=false;$('topA').hidden=true;$('lbMsg').textContent=L10.wait;$('bLbClose').focus();$('lbMsg').textContent=await loadBoard()?'':L10.err.down};
+const closeBoard=()=>{$('lb').hidden=true;$('bBoard').focus()};
+$('bBoard').onclick=openBoard;$('bLbClose').onclick=closeBoard;$('lb').addEventListener('keydown',e=>{if(e.key==='Escape')closeBoard()});
 const startOnline=()=>{gameId=null;api({start:true}).then(j=>gameId=j.game).catch(()=>{})};
-const showSend=()=>{$('online').hidden=!online;$('send').hidden=!(gameId&&score>0);$('sendMsg').textContent=score>0?(gameId?'':L10.noSend):L10.positive};
-try{$('nick').value=localStorage.getItem('csendes-nev')||''}catch(e){}
+const showSend=()=>{$('topB').hidden=!online;$('send').hidden=!(gameId&&defused>0);$('sendMsg').textContent=!defused?L10.needOne:gameId?'':L10.err.down};
+try{$('nick').value=$('nickA').value=localStorage.getItem('csendes-nev')||''}catch(e){}
+$('nickA').addEventListener('input',()=>{const v=$('nick').value=$('nickA').value;try{localStorage.setItem('csendes-nev',v.trim())}catch(e){}});
 $('send').addEventListener('submit',async e=>{e.preventDefault();const name=$('nick').value.trim(),b=$('send').querySelector('button');if(!name){$('sendMsg').textContent=L10.needNick;$('nick').focus();return}
-  b.disabled=true;$('sendMsg').textContent=L10.sending;try{localStorage.setItem('csendes-nev',name)}catch(_){}
+  b.disabled=true;$('sendMsg').textContent=L10.sending;$('nickA').value=name;try{localStorage.setItem('csendes-nev',name)}catch(_){}
   try{const j=await api({game:gameId,name,defused,frights:fr});gameId=null;$('send').hidden=true;board(j.top,j.name);$('sendMsg').textContent=j.best>score?L10.hasBetter(j.best):j.rank?L10.placed(j.rank):L10.notPlaced}
   catch(x){$('sendMsg').textContent=L10.err[x.message]||L10.sendFail}b.disabled=false});
-loadBoard();
 
 /* ---------- képernyők ---------- */
 const menuO={st:'walk',t:0,x:80,y:720,dir:1,s:1.05,ph:0,fw:{type:'raketa',x:0,y:0,s:1.05,held:true,st:'idle',lit:false}};menuO.fw.o=menuO;
@@ -643,7 +646,7 @@ const gameOver=()=>{if(ended)return;ended=true;mode='over';scoped=false;endT=0;c
   let best=score;try{best=Math.max(score,+(localStorage.getItem('csendes-best')??score));localStorage.setItem('csendes-best',best)}catch(e){}
   const lost=fr>=MAXF;$('goT').textContent=lost?L10.lostT[pet]:L10.quitT;$('goP').textContent=lost?L10.lost[pet]:L10.quitP[pet];
   const m=v=>String(v).replace('-','−');$('sS').textContent=m(score);$('sD').textContent=defused;$('sB').textContent=m(best);
-  goF=lost?1:0;showSend();loadBoard().then(()=>{if(mode==='over')$('online').hidden=!online});$('over').hidden=false;$('over').scrollTop=0;size();$('bAgain').focus({preventScroll:true})};
+  goF=lost?1:0;showSend();loadBoard();$('over').hidden=false;$('over').scrollTop=0;size();$('bAgain').focus({preventScroll:true})};
 let goF=0;
 $('pDog').onclick=()=>begin('dog');$('pCat').onclick=()=>begin('cat');$('bAgain').onclick=()=>begin();$('bMenu').onclick=()=>{mode='menu';$('over').hidden=true;$('start').hidden=false;size()};
 const mini=(el,kind,f,j=0)=>{const c=el.getContext('2d');c.clearRect(0,0,el.width,el.height);c.save();c.translate(el.width/2,el.height-(f?6:4));const s=el.height/375;c.scale(s,s);drawPet(c,kind,T,f,j);c.restore()};
@@ -651,8 +654,8 @@ $('calm').checked=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- nyelvváltás ---------- */
 const setLang=(l,user)=>{lang=l;L10=L10N[l];document.documentElement.lang=l;document.title=L10.title;document.querySelector('meta[name=description]').content=L10.desc;
   for(const e of document.querySelectorAll('[data-t]'))e.innerHTML=L10[e.dataset.t];
-  $('tips').innerHTML=L10.tips.map(x=>`<li>${x}</li>`).join('');$('nick').placeholder=L10.nick;$('nick').setAttribute('aria-label',L10.nickLabel);cv.setAttribute('aria-label',L10.stage);$('bMute').textContent=muted?L10.soundOff:L10.soundOn;
-  for(const b of $('langs').children)b.setAttribute('aria-pressed',b.lang===l);if(lastTop)board(lastTop);hud();
+  $('tips').innerHTML=L10.tips.map(x=>`<li>${x}</li>`).join('');for(const i of['nick','nickA']){$(i).placeholder=L10.nick;$(i).setAttribute('aria-label',L10.nickLabel)}cv.setAttribute('aria-label',L10.stage);$('bMute').textContent=muted?L10.soundOff:L10.soundOn;
+  for(const b of $('langs').children)b.setAttribute('aria-pressed',b.lang===l);if(lastTop&&online)board(lastTop);hud();
   if(user){try{localStorage.setItem('csendes-nyelv',l)}catch(e){}}
   if(user||new URLSearchParams(location.search).has('lang'))try{history.replaceState(null,'','/'+l)}catch(e){}};
 for(const [l,n] of LANGS){const b=document.createElement('button');b.lang=l;b.textContent=n;b.onclick=()=>setLang(l,true);$('langs').append(b)}
