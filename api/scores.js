@@ -1,4 +1,5 @@
-// Közös ranglista: GET = legjobb 10, POST {start:true} = játék kezdete, POST {game,name,defused,frights} = eredmény beküldése.
+// Közös ranglista: GET = legjobb 10, POST {start:true} = játék kezdete, POST {game,name,defused,frights} = eredmény beküldése,
+// POST {best,name} = a böngészőben tárolt saját rekord beküldése (ezt a szerver csak nagyjából tudja ellenőrizni).
 // A hibák kódként mennek vissza (name, used, invalid, busy, down), a szövegük az i18n.js-ben van.
 // Az adatbázis (Redis vagy Upstash Redis) címét és kulcsát a Vercel környezeti változóiból veszi.
 import { createHash, randomUUID } from 'node:crypto';
@@ -6,7 +7,9 @@ import { createClient } from 'redis';
 
 const KEY = 'csendes:ranglista';   // rendezett halmaz: becenév -> legjobb pontszám
 const KEEP = 200;                  // ennyi nevet őrzünk meg
-const PTS = 10, PEN = 5, MAXF = 10; // ugyanazok, mint a játékban
+const PTS = 10, PEN = 5; // ugyanazok, mint a játékban
+const MAXF = 60;                   // a játék tíznél megáll; a régebbi, nyitva maradt oldalak többet is küldhetnek
+const MAXBEST = 5000;              // ennél nagyobb pontszám csak friss játékból küldhető be
 
 const env = end => process.env[Object.keys(process.env).find(k => k.endsWith(end)) || ''];
 
@@ -71,13 +74,18 @@ export default async function handler(req, res) {
 
     const name = cleanName(b.name);
     if (!name) return res.status(400).json({ error: 'name' });
-    if (!int(b.defused, 1, 5000) || !int(b.frights, 0, MAXF) || !/^[0-9a-f-]{36}$/.test(b.game || '')) return res.status(400).json({ error: 'invalid' });
-    const score = b.defused * PTS - b.frights * PEN;
-
-    // Egy játék csak egyszer küldhető be, és a találatoknak bele kell férniük az eltelt időbe.
-    const [t0] = await redis(['GETDEL', 'csendes:jatek:' + b.game]);
-    if (!t0) return res.status(400).json({ error: 'used' });
-    if (b.defused > (Date.now() - Number(t0)) / 1000 * 2) return res.status(400).json({ error: 'invalid' });
+    let score;
+    if (b.best !== undefined) {
+      if (!int(b.best, 5, MAXBEST) || b.best % PEN) return res.status(400).json({ error: 'invalid' });
+      score = b.best;
+    } else {
+      if (!int(b.defused, 1, 5000) || !int(b.frights, 0, MAXF) || !/^[0-9a-f-]{36}$/.test(b.game || '')) return res.status(400).json({ error: 'invalid' });
+      score = b.defused * PTS - b.frights * PEN;
+      // Egy játék csak egyszer küldhető be, és a találatoknak bele kell férniük az eltelt időbe.
+      const [t0] = await redis(['GETDEL', 'csendes:jatek:' + b.game]);
+      if (!t0) return res.status(400).json({ error: 'used' });
+      if (b.defused > (Date.now() - Number(t0)) / 1000 * 2) return res.status(400).json({ error: 'invalid' });
+    }
 
     const [, , rank, best, top] = await redis(
       ['ZADD', KEY, 'GT', score, name], ['ZREMRANGEBYRANK', KEY, 0, -KEEP - 1],

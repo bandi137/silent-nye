@@ -105,7 +105,7 @@ h1{font-size:clamp(36px,7vw,60px)}h2{font-size:clamp(30px,5vw,44px)}
 .board li i{font-style:normal;width:1.6em;text-align:right;color:var(--snow)}
 .board li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board li.me{background:var(--coral);color:var(--night)}.board li.me i{color:inherit}
-#send{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+form.send{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
 .nick{font:700 17px "Baloo 2","Nunito",system-ui,sans-serif;width:230px;min-height:46px;border-radius:14px;border:0;padding:8px 14px;background:var(--cream);color:var(--night)}
 .nick::placeholder{color:#6d6590}
 #sendMsg{min-height:1.5em}
@@ -126,14 +126,14 @@ h1{font-size:clamp(36px,7vw,60px)}h2{font-size:clamp(30px,5vw,44px)}
       <small data-t="warn"></small>
     </div>
   </div></section>
-  <section class="scr" id="lb" role="dialog" aria-modal="true" hidden><div><h2 data-t="board"></h2><p id="lbMsg" role="status"></p><div class="board" id="topA"><ol></ol></div><div class="row"><button id="bLbClose" data-t="close"></button></div></div></section>
+  <section class="scr" id="lb" role="dialog" aria-modal="true" hidden><div><h2 data-t="board"></h2><p id="lbMsg" role="status"></p><div class="board" id="topA"><ol></ol></div><form class="send" id="sendB" hidden><input class="nick" id="nickB" maxlength="16" autocomplete="nickname"><button></button></form><div class="row"><button id="bLbClose" data-t="close"></button></div></div></section>
   <section class="scr" id="pause" hidden><div><h2 data-t="pause"></h2><p data-t="pauseText"></p><div class="row"><button id="bCont" data-t="resume"></button><button id="bQuit" data-t="quit"></button></div></div></section>
   <section class="scr" id="over" hidden><div>
     <canvas id="goPet" width="380" height="340"></canvas>
     <h2 id="goT"></h2><p id="goP"></p>
     <div class="stats"><div><b id="sS"></b><span data-t="points"></span></div><div><b id="sD"></b><span data-t="defused"></span></div><div><b id="sB"></b><span data-t="best"></span></div></div>
     <div id="online">
-      <form id="send"><input class="nick" id="nick" maxlength="16" autocomplete="nickname" ><button data-t="submit"></button></form>
+      <form class="send" id="send"><input class="nick" id="nick" maxlength="16" autocomplete="nickname" ><button></button></form>
       <p id="sendMsg" role="status"></p>
       <div class="board" id="topB"><b data-t="board"></b><ol></ol></div>
     </div>
@@ -375,7 +375,7 @@ const burst=(x,y,col,n,sp,life)=>{const c2=pick(COL);n=Math.min(n,1100-parts.len
 const spark=(x,y,n,sp,col,up=0)=>{for(let i=0;i<n&&parts.length<1200;i++){const a=R(TAU),v=R(sp);parts.push({x,y,vx:cos(a)*v,vy:sin(a)*v-up,l:R(.25,.7),m:.7,c:col,g:320,w:R(1.4,2.8)})}};
 const pop=(x,y,s,col)=>pops.push({x,y,s,col,t:0});
 
-const scare=w=>{if(w.sc||mode!=='play')return;w.sc=true;fr++;score-=PEN;fear=1.25;joy=0;jump=1;S[pet]();pop(w.x,w.y-110,'−'+PEN,'#ff6b57');
+const scare=w=>{if(w.sc||mode!=='play'||fr>=MAXF)return;w.sc=true;fr++;score-=PEN;fear=1.25;joy=0;jump=1;S[pet]();pop(w.x,w.y-110,'−'+PEN,'#ff6b57');
   if(fr>=MAXF&&!endT){endT=2.6;say(L10.tooMuch[pet],2600)}hud()};
 const boom=(sh)=>{const k=sh.k;burst(sh.x,sh.y,sh.c,80*k|0,190*k+60,1.5+.5*k);doFlash(sh.c,.55+.3*k,sh.x,sh.y);S.bang(.55+.4*k);scare(sh.w)};
 
@@ -627,17 +627,24 @@ const API='/api/scores';let gameId=null,online=false;
 const api=async body=>{const r=await fetch(API,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),j=await r.json();if(!r.ok)throw new Error(j.error||'');return j};
 let lastTop=null;const board=(top,me)=>{online=true;lastTop=top;for(const id of['topA','topB']){const ol=$(id).querySelector('ol');ol.replaceChildren(...top.map((e,i)=>{const li=document.createElement('li'),n=document.createElement('i'),s=document.createElement('span'),b=document.createElement('b');n.textContent=i+1+'.';s.textContent=e.name;b.textContent=String(e.score).replace('-','−');li.append(n,s,b);if(e.name===me)li.className='me';return li}));if(!top.length){const li=document.createElement('li');li.textContent=L10.empty;ol.append(li)}$(id).hidden=false}};
 const loadBoard=()=>api().then(j=>{board(j.top);return true}).catch(()=>{online=false;$('topA').hidden=$('topB').hidden=true;return false});
-const openBoard=async()=>{$('lb').hidden=false;$('topA').hidden=true;$('lbMsg').textContent=L10.wait;$('bLbClose').focus();$('lbMsg').textContent=await loadBoard()?'':L10.err.down};
+const openBoard=async()=>{$('sendB').hidden=true;$('lb').hidden=false;$('topA').hidden=true;$('lbMsg').textContent=L10.wait;$('bLbClose').focus();const ok=await loadBoard(),b=ownBest();$('lbMsg').textContent=ok?'':L10.err.down;$('sendB').hidden=!(ok&&b>0);$('sendB').querySelector('button').textContent=L10.submitBest(b)};
 const closeBoard=()=>{$('lb').hidden=true;$('bBoard').focus()};
 $('bBoard').onclick=openBoard;$('bLbClose').onclick=closeBoard;$('lb').addEventListener('keydown',e=>{if(e.key==='Escape')closeBoard()});
 const startOnline=()=>{gameId=null;api({start:true}).then(j=>gameId=j.game).catch(()=>{})};
-const showSend=()=>{$('topB').hidden=!online;$('send').hidden=!(gameId&&defused>0);$('sendMsg').textContent=!defused?L10.needOne:gameId?'':L10.err.down};
-try{$('nick').value=$('nickA').value=localStorage.getItem('csendes-nev')||''}catch(e){}
-$('nickA').addEventListener('input',()=>{const v=$('nick').value=$('nickA').value;try{localStorage.setItem('csendes-nev',v.trim())}catch(e){}});
-$('send').addEventListener('submit',async e=>{e.preventDefault();const name=$('nick').value.trim(),b=$('send').querySelector('button');if(!name){$('sendMsg').textContent=L10.needNick;$('nick').focus();return}
-  b.disabled=true;$('sendMsg').textContent=L10.sending;$('nickA').value=name;try{localStorage.setItem('csendes-nev',name)}catch(_){}
-  try{const j=await api({game:gameId,name,defused,frights:fr});gameId=null;$('send').hidden=true;board(j.top,j.name);$('sendMsg').textContent=j.best>score?L10.hasBetter(j.best):j.rank?L10.placed(j.rank):L10.notPlaced}
-  catch(x){$('sendMsg').textContent=L10.err[x.message]||L10.sendFail}b.disabled=false});
+const ownBest=()=>{try{return +localStorage.getItem('csendes-best')||0}catch(e){return 0}};
+// A ranglistán nevenként a legjobb eredmény számít, ezért ha a tárolt rekord jobb a mostani játéknál, azt küldjük.
+const canGame=()=>gameId&&defused>0&&score>=ownBest();
+const showSend=()=>{const b=ownBest();$('topB').hidden=!online;$('send').hidden=!(canGame()||b>0);$('send').querySelector('button').textContent=canGame()?L10.submit:L10.submitBest(b);$('sendMsg').textContent=$('send').hidden?(defused?L10.err.down:L10.needOne):''};
+const setNick=(v,from)=>{for(const i of['nick','nickA','nickB'])if(i!==from)$(i).value=v;try{localStorage.setItem('csendes-nev',v.trim())}catch(e){}};
+try{setNick(localStorage.getItem('csendes-nev')||'')}catch(e){}
+for(const i of['nick','nickA','nickB'])$(i).addEventListener('input',()=>setNick($(i).value,i));
+const send=async(form,msg,game)=>{const b=form.querySelector('button'),inp=form.querySelector('input'),name=inp.value.trim(),pts=game?score:ownBest();
+  if(!name){msg.textContent=L10.needNick;inp.focus();return}
+  b.disabled=true;msg.textContent=L10.sending;
+  try{const j=await api(game?{game:gameId,name,defused,frights:fr}:{best:pts,name});if(game)gameId=null;form.hidden=true;board(j.top,j.name);msg.textContent=j.best>pts?L10.hasBetter(j.best):j.rank?L10.placed(j.rank):L10.notPlaced}
+  catch(x){msg.textContent=L10.err[x.message]||L10.sendFail}b.disabled=false};
+$('send').addEventListener('submit',e=>{e.preventDefault();send($('send'),$('sendMsg'),canGame())});
+$('sendB').addEventListener('submit',e=>{e.preventDefault();send($('sendB'),$('lbMsg'),false)});
 
 /* ---------- képernyők ---------- */
 const menuO={st:'walk',t:0,x:80,y:720,dir:1,s:1.05,ph:0,fw:{type:'raketa',x:0,y:0,s:1.05,held:true,st:'idle',lit:false}};menuO.fw.o=menuO;
@@ -654,7 +661,7 @@ $('calm').checked=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- nyelvváltás ---------- */
 const setLang=(l,user)=>{lang=l;L10=L10N[l];document.documentElement.lang=l;document.title=L10.title;document.querySelector('meta[name=description]').content=L10.desc;
   for(const e of document.querySelectorAll('[data-t]'))e.innerHTML=L10[e.dataset.t];
-  $('tips').innerHTML=L10.tips.map(x=>`<li>${x}</li>`).join('');for(const i of['nick','nickA']){$(i).placeholder=L10.nick;$(i).setAttribute('aria-label',L10.nickLabel)}cv.setAttribute('aria-label',L10.stage);$('bMute').textContent=muted?L10.soundOff:L10.soundOn;
+  $('tips').innerHTML=L10.tips.map(x=>`<li>${x}</li>`).join('');for(const i of['nick','nickA','nickB']){$(i).placeholder=L10.nick;$(i).setAttribute('aria-label',L10.nickLabel)}cv.setAttribute('aria-label',L10.stage);$('bMute').textContent=muted?L10.soundOff:L10.soundOn;
   for(const b of $('langs').children)b.setAttribute('aria-pressed',b.lang===l);if(lastTop&&online)board(lastTop);hud();
   if(user){try{localStorage.setItem('csendes-nyelv',l)}catch(e){}}
   if(user||new URLSearchParams(location.search).has('lang'))try{history.replaceState(null,'','/'+l)}catch(e){}};
