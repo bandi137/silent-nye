@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Csendes szilvesztert</title>
-<meta name="description" content="Ingyenes böngészős játék: lődd szét Ogre tűzijátékait, mielőtt megrémítik a kutyát vagy a macskát. Védd meg a csendet!">
+<title>Silent New Year’s Eve!</title>
+<meta name="description" content="Shoot the Ogre’s fireworks apart before they terrify your pet. Defend the silence!">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="hu_HU">
-<meta property="og:title" content="Csendes szilvesztert!">
-<meta property="og:description" content="Lődd szét Ogre tűzijátékait, mielőtt megrémítik a kedvencedet. Védd meg a csendet!">
-<meta property="og:image" content="https://silent-nye.vercel.app/og.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Silent New Year’s Eve!">
+<meta property="og:description" content="Shoot the Ogre’s fireworks apart before they terrify your pet. Defend the silence!">
+<meta property="og:image" content="https://silent-nye.vercel.app/og-en.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1842'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff4e2' stroke-width='2.5'/%3E%3Cpath d='M16 3v9M16 20v9M3 16h9M20 16h9' stroke='%23ff6b57' stroke-width='2.5'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--night:#1c1842;--plum:#33285e;--cream:#fff4e2;--coral:#ff6b57;--snow:#d9d2f2;--green:#7cc04b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--night);color:var(--cream);color-scheme:dark;font:500 17px/1.45 "Baloo 2",system-ui,sans-serif;overflow:hidden}
-button{font:700 17px/1.1 "Baloo 2",system-ui,sans-serif;color:var(--night);background:var(--cream);border:0;border-radius:14px;min-height:46px;padding:8px 16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body{margin:0;background:var(--night);color:var(--cream);color-scheme:dark;font:500 17px/1.45 "Baloo 2","Nunito",system-ui,sans-serif;overflow:hidden}
+button{font:700 17px/1.1 "Baloo 2","Nunito",system-ui,sans-serif;color:var(--night);background:var(--cream);border:0;border-radius:14px;min-height:46px;padding:8px 16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button:hover{background:#fff}
 button:active{transform:translateY(2px)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
@@ -42,10 +42,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 @media(max-width:620px){#hud{gap:4px 14px;padding:6px 10px}#ctl button{padding:8px 12px;font-size:16px}#ctl kbd{display:none}#bFire{min-width:72px}#ctl{gap:7px}#hud b{font-size:20px}#meter i{width:8px}#hud .f{font-size:14px;gap:5px}#hud button{font-size:14px;padding:4px 10px}}
 </style>
 <header id="hud" hidden>
-  <div class="f">Pont <b id="score">0</b></div>
-  <div class="f">Ijedtség <span id="meter" role="img" aria-label="0 a 10-ből"></span></div>
-  <div class="f">Ogrék <b id="ogres">1</b></div>
-  <div class="sp"><button id="bPause">Szünet</button><button id="bMute" aria-pressed="false">Hang: be</button></div>
+  <div class="f"><span data-t="score"></span> <b id="score">0</b></div>
+  <div class="f"><span data-t="fright"></span> <span id="meter" role="img"></span></div>
+  <div class="f"><span data-t="ogres"></span> <b id="ogres">1</b></div>
+  <div class="sp"><button id="bPause" data-t="pause"></button><button id="bMute" aria-pressed="false"></button></div>
 </header>
 <style>
 #stage{position:relative;overflow:hidden;grid-row:2}
@@ -63,14 +63,14 @@ kbd{font:inherit;font-weight:500;opacity:.65}
 @media(hover:none){kbd{display:none}}
 </style>
 <main id="stage">
-  <canvas id="cv" aria-label="Játéktér: ablak a havas városi parkra, balra puska, jobbra a háziállat"></canvas>
+  <canvas id="cv" role="img"></canvas>
   <div id="msg" role="status"></div>
   <div id="ctl" hidden>
-    <button id="bScope">Puskát elő <kbd>(szóköz)</kbd></button>
-    <button id="bBack">Leteszem <kbd>(Esc)</kbd></button>
+    <button id="bScope"><span data-t="take"></span> <kbd>(<span data-t="space"></span>)</kbd></button>
+    <button id="bBack"><span data-t="back"></span> <kbd>(Esc)</kbd></button>
     <span id="ammo" role="img"></span>
-    <button id="bLoad">Töltés <kbd>(R)</kbd></button>
-    <button id="bFire">Lövés</button>
+    <button id="bLoad"><span id="tLoad"></span> <kbd>(R)</kbd></button>
+    <button id="bFire" data-t="fire"></button>
   </div>
 <style>
 .scr{position:absolute;inset:0;overflow:auto;display:grid;padding:20px 16px}
@@ -89,6 +89,12 @@ h1{font-size:clamp(36px,7vw,60px)}h2{font-size:clamp(30px,5vw,44px)}
 .how input{width:22px;height:22px;accent-color:var(--coral);flex:none}
 .how small{font-size:15px;display:block;color:var(--snow)}
 #over,#pause{background:#1c1842e6}
+#langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+#langs button{min-height:44px;padding:6px 14px;font-size:16px;background:#1c1842b0;color:var(--cream)}
+@media(max-width:480px){#langs{gap:4px}#langs button{padding:6px 9px;font-size:15px}}
+.how b{white-space:nowrap}#over .how>b{white-space:normal}
+#langs button:hover{background:var(--plum)}
+#langs button[aria-pressed=true]{background:var(--cream);color:var(--night)}
 .stats{display:flex;justify-content:center;gap:8px 40px;flex-wrap:wrap;margin:14px 0 18px}
 .stats div{font-size:16px}.stats b{display:block;font-size:44px;line-height:1;font-weight:800}
 .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
@@ -101,48 +107,50 @@ h1{font-size:clamp(36px,7vw,60px)}h2{font-size:clamp(30px,5vw,44px)}
 .board li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board li.me{background:var(--coral);color:var(--night)}.board li.me i{color:inherit}
 #send{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
-#nick{font:700 17px "Baloo 2",system-ui,sans-serif;width:230px;min-height:46px;border-radius:14px;border:0;padding:8px 14px;background:var(--cream);color:var(--night)}
+#nick{font:700 17px "Baloo 2","Nunito",system-ui,sans-serif;width:230px;min-height:46px;border-radius:14px;border:0;padding:8px 14px;background:var(--cream);color:var(--night)}
 #nick::placeholder{color:#6d6590}
 #sendMsg{min-height:1.5em}
 #bAgain,#bCont{background:var(--coral)}
 </style>
   <section class="scr" id="start"><div>
-    <h1>Csendes szilvesztert!</h1>
-    <p>Ogre megint a park közepén akar durrogtatni. Te viszont az ablakból figyeled, és van egy hangtompítós puskád. Védd meg a csendet!</p>
+    <div id="langs" role="group" aria-label="Language"></div>
+    <h1 data-t="title"></h1>
+    <p data-t="intro"></p>
     <div class="pets">
-      <button id="pDog"><canvas width="400" height="340"></canvas>Kutyás vagyok</button>
-      <button id="pCat"><canvas width="400" height="340"></canvas>Macskás vagyok</button>
+      <button id="pDog"><canvas width="400" height="340"></canvas><span data-t="dog"></span></button>
+      <button id="pCat"><canvas width="400" height="340"></canvas><span data-t="cat"></span></button>
     </div>
     <div class="how">
-      <ul>
-        <li>Kattints a puskára, célozz, és lődd szét a tűzijátékot, mielőtt működésbe lép: <b>+10 pont</b>.</li>
-        <li>Ha durran, a kedvenced megrémül: <b>−5 pont</b>. Tíz ijedtség után vége.</li>
-        <li>Öt lövésed van, utána tölteni kell.</li>
-        <li>Ogrét ne találd el! Kijönnek a rendőrök, aztán kétszer annyi Ogre érkezik.</li>
-      </ul>
-      <label><input type="checkbox" id="calm"> Kevesebb villogás</label>
-      <small>A játék villogó fényekkel és durranásokkal jár. Ha igazi kutya vagy macska is van a szobában, vedd halkra vagy tegyél fel fülhallgatót.</small>
+      <ul><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li><li data-t="how4"></li></ul>
+      <label><input type="checkbox" id="calm"> <span data-t="calm"></span></label>
+      <small data-t="warn"></small>
     </div>
-    <div class="board" id="topA" hidden><b>Ranglista</b><ol></ol></div>
+    <div class="board" id="topA" hidden><b data-t="board"></b><ol></ol></div>
   </div></section>
-  <section class="scr" id="pause" hidden><div><h2>Szünet</h2><p>Ogre is megvár.</p><div class="row"><button id="bCont">Folytatom</button><button id="bQuit">Befejezem</button></div></div></section>
+  <section class="scr" id="pause" hidden><div><h2 data-t="pause"></h2><p data-t="pauseText"></p><div class="row"><button id="bCont" data-t="resume"></button><button id="bQuit" data-t="quit"></button></div></div></section>
   <section class="scr" id="over" hidden><div>
     <canvas id="goPet" width="380" height="340"></canvas>
     <h2 id="goT"></h2><p id="goP"></p>
-    <div class="stats"><div><b id="sS"></b>pont</div><div><b id="sD"></b>hatástalanítva</div><div><b id="sB"></b>eddigi legjobb</div></div>
+    <div class="stats"><div><b id="sS"></b><span data-t="points"></span></div><div><b id="sD"></b><span data-t="defused"></span></div><div><b id="sB"></b><span data-t="best"></span></div></div>
     <div id="online" hidden>
-      <form id="send"><input id="nick" maxlength="16" autocomplete="nickname" placeholder="Becenév" aria-label="Becenév a ranglistához"><button>Fel a ranglistára</button></form>
+      <form id="send"><input id="nick" maxlength="16" autocomplete="nickname" ><button data-t="submit"></button></form>
       <p id="sendMsg" role="status"></p>
-      <div class="board" id="topB"><b>Ranglista</b><ol></ol></div>
+      <div class="board" id="topB"><b data-t="board"></b><ol></ol></div>
     </div>
-    <div class="row"><button id="bAgain">Újra</button><button id="bMenu">Másik kedvenc</button></div>
-    <div class="how"><b>Szilveszterkor a valóságban is segít</b>
-      <ul style="margin-top:6px"><li>Sétáltasd meg a kutyát még világosban, pórázon.</li><li>Sötétedés után maradjon bent a macska is.</li><li>Húzd be a függönyt, szóljon zene vagy tévé.</li><li>Legyen rajta biléta, és legyenek frissek a chip adatai.</li><li>Ha nagyon fél, kérj időben tanácsot az állatorvostól.</li><li>És persze: ne durrogtass.</li></ul></div>
+    <div class="row"><button id="bAgain" data-t="again"></button><button id="bMenu" data-t="other"></button></div>
+    <div class="how"><b data-t="tipsTitle"></b>
+      <ul id="tips" style="margin-top:6px"></ul></div>
   </div></section>
 </main>
 </div>
+<script src="/i18n.js"></script>
 <script>
 {
+/* ---------- nyelv: ?lang= vagy /hu, /en, /de, /ru, aztán a mentett, végül a böngésző nyelve ---------- */
+const codes=LANGS.map(l=>l[0]);
+let lang=(()=>{let saved='';try{saved=localStorage.getItem('csendes-nyelv')}catch(e){}
+  return [new URLSearchParams(location.search).get('lang'),saved,...(navigator.languages||[])].map(l=>(l||'').slice(0,2).toLowerCase()).find(l=>codes.includes(l))||'en'})();
+let L10=L10N[lang];
 /* ---------- segédek ---------- */
 const $=i=>document.getElementById(i), cv=$('cv'), X=cv.getContext('2d');
 const R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
@@ -328,7 +336,7 @@ const drawVan=(c,v,t)=>{
   c.fillStyle='#c9c4df';c.fillRect(-140,-32,284,12);c.fillStyle='#2458c4';c.fillRect(-140,-66,278,24);
   poly(c,[[42,-120],[62,-120],[96,-78],[42,-78]],'#253060');poly(c,[[46,-116],[56,-116],[72,-82],[58,-82]],'#51609c');rr(c,-22,-120,50,40,4,'#253060');
   if(v.open)rr(c,-139,-126,26,98,3,'#1c1842');else line(c,[[-112,-128],[-112,-34]],2,'#c9c4df');
-  c.fillStyle='#fff';c.font='800 20px "Baloo 2",sans-serif';c.textAlign='center';c.fillText('RENDŐRSÉG',-30,-47);
+  c.fillStyle='#fff';c.font='800 20px "Baloo 2","Nunito",sans-serif';c.textAlign='center';c.fillText(L10.police,-30,-47);
   for(const x of[-84,88]){ell(c,x,-16,24,24,'#1a1430');ell(c,x,-16,11,11,'#b8b2d0');for(let i=0;i<3;i++){const a=v.x*.045+i*TAU/3;ell(c,x+cos(a)*6,-16+sin(a)*6,2.2,2.2,'#4b4386')}}
   ell(c,138,-50,6,8,'#fff3c0');
   const on=calm()?.6:.5+.5*sin(t*9);rr(c,-34,-146,64,13,5,'#1c3f95');rr(c,on>.5?0:-32,-145,30,11,5,'#7db4ff');glow(c,on>.5?16:-18,-142,130,'80,140,255',.55);
@@ -357,9 +365,9 @@ snow=Array.from({length:70},()=>({x:R(PW),y:R(PH),v:R(18,46),r:R(1,2.8),p:R(9)})
 /* ---------- üzenet, kijelző ---------- */
 let msgT;const say=(s,d=2600)=>{const m=$('msg');m.textContent=s;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),d)};
 $('meter').innerHTML='<i></i>'.repeat(MAXF);
-const hud=()=>{$('score').textContent=String(score).replace('-','−');$('ogres').textContent=count;[...$('meter').children].forEach((e,i)=>e.className=i<fr?'on':'');$('meter').setAttribute('aria-label',fr+' a 10-ből');
-  $('ammo').innerHTML=Array.from({length:MAG},(_,i)=>`<i class="${i<ammo?'':'x'}"></i>`).join('');$('ammo').setAttribute('aria-label',ammo+' lövés maradt');
-  $('bScope').hidden=scoped;$('bBack').hidden=$('bFire').hidden=!scoped;$('bLoad').disabled=loading>0;$('bLoad').firstChild.textContent=loading>0?'Töltök… ':'Töltés ';$('bScope').style.opacity=locked()?.5:1};
+const hud=()=>{$('score').textContent=String(score).replace('-','−');$('ogres').textContent=count;[...$('meter').children].forEach((e,i)=>e.className=i<fr?'on':'');$('meter').setAttribute('aria-label',L10.ofTen(fr));
+  $('ammo').innerHTML=Array.from({length:MAG},(_,i)=>`<i class="${i<ammo?'':'x'}"></i>`).join('');$('ammo').setAttribute('aria-label',L10.shotsLeft(ammo));
+  $('bScope').hidden=scoped;$('bBack').hidden=$('bFire').hidden=!scoped;$('bLoad').disabled=loading>0;$('tLoad').textContent=loading>0?L10.loading:L10.load;$('bScope').style.opacity=locked()?.5:1};
 
 /* ---------- fények és szikrák ---------- */
 const doFlash=(col,a,x,y)=>{if(T-lastFlash<.36&&flash.a>.05){return}lastFlash=T;flash={c:col,a:a*(calm()?.3:1),x,y}};
@@ -368,7 +376,7 @@ const spark=(x,y,n,sp,col,up=0)=>{for(let i=0;i<n&&parts.length<1200;i++){const 
 const pop=(x,y,s,col)=>pops.push({x,y,s,col,t:0});
 
 const scare=w=>{if(w.sc||mode!=='play')return;w.sc=true;fr++;score-=PEN;fear=1.25;joy=0;jump=1;S[pet]();pop(w.x,w.y-110,'−'+PEN,'#ff6b57');
-  if(fr>=MAXF&&!endT){endT=2.6;say(pet==='cat'?'A cica ezt már nem bírja tovább…':'A kutyus ezt már nem bírja tovább…',2600)}hud()};
+  if(fr>=MAXF&&!endT){endT=2.6;say(L10.tooMuch[pet],2600)}hud()};
 const boom=(sh)=>{const k=sh.k;burst(sh.x,sh.y,sh.c,80*k|0,190*k+60,1.5+.5*k);doFlash(sh.c,.55+.3*k,sh.x,sh.y);S.bang(.55+.4*k);scare(sh.w)};
 
 /* ---------- tűzijáték működés ---------- */
@@ -415,14 +423,14 @@ const killO=o=>{
   if(o.fw&&o.fw.held){o.fw.held=false;o.fw.x=o.x+o.dir*62*o.s;o.fw.y=o.y+6}
   if(!police){const b=o;police={t:0,b,bx:0,by:0,van:{x:-240,y:0,s:o.s,mv:true,open:false},cops:[],flash:0};
     for(const q of ogres)if(q!==o&&!['away','dead'].includes(q.st)){if(q.fw&&q.fw.held){fws.splice(fws.indexOf(q.fw),1)}q.fw=null;q.st='flee';q.home=q.dir=q.x<PW/2?-1:1;q.mad=false}
-    say('Jaj! Ogrét találtad el. Mindjárt itt a rendőrség.',3200)}
+    say(L10.hitOgre,3200)}
 };
 const updP=dt=>{
   const p=police,v=p.van,b=p.b,o=p.t;p.t+=dt;const t=p.t,at=a=>o<=a&&t>a;
   p.bx=p.bx||b.x-b.dir*75*b.s;p.by=b.st==='dead'&&!b.carried?b.y:p.by;
   const park=clamp(p.bx-255*v.s,170,PW-520)+(p.bx<420?510*v.s:0),out=park-150*v.s;v.y=p.by-26*v.s;
   if(at(1.2))S.siren();
-  if(at(2.4)){if(scoped)scope(false);say('Helyszínelés. Amíg itt a rendőrség, a puska jobb, ha a falon marad.',4200);hud()}
+  if(at(2.4)){if(scoped)scope(false);say(L10.scene,4200);hud()}
   if(t<5.2){const k=clamp((t-2)/3.2,0,1);v.x=lerp(-240,park,1-(1-k)**2);v.mv=k<1&&k>0}else if(t<16.4){v.mv=false;v.open=t>5.6&&t<15.8}
   else{v.mv=true;const k=(t-16.4)/2.8;v.x=park+(PW+260-park)*k*k}
   if(at(5.8))p.cops=[0,1].map(i=>({i,x:out,y:p.by+6,s:v.s*1.02,dir:1,mv:false,pose:''}));
@@ -438,15 +446,15 @@ const updP=dt=>{
   if(at(12.7)){for(const q of ogres)if(q.st==='dead'){q.carried=true;q.x0=q.x;q.y0=q.y}fws=fws.filter(w=>w.lit||(w.o&&w.o.st!=='dead'))}
   const k=clamp((t-13)/2.2,0,1);if(t>12.7)for(const q of ogres)if(q.carried){const main=q===b;q.x=main?q.x0+(out-p.bx)*k:lerp(q.x0,out,k);q.y=lerp(q.y0,main?q.y0:p.by,k)-26*q.s*clamp((t-12.7)/.3,0,1)}
   if(at(15.4))ogres=ogres.filter(q=>q.st!=='dead');
-  if(t>19.2){police=null;count=Math.min(32,count*2);while(ogres.length<count)ogres.push(newO(R(.6,1.5)+ogres.length*R(.6,1.2)));say(`Ogre rokonai bosszúra szomjaznak: innentől ${count} ogre jár a parkba!`,4200);hud()}
+  if(t>19.2){police=null;count=Math.min(32,count*2);while(ogres.length<count)ogres.push(newO(R(.6,1.5)+ogres.length*R(.6,1.2)));say(L10.revenge(count),4200);hud()}
 };
 
 /* ---------- lövés ---------- */
-const scope=v=>{if(mode!=='play'||paused||endT)return;if(v&&locked()){say('Most helyszínelnek, a puska a falon marad.');return}scoped=v;hintGun=false;if(v)S.click();hud()};
+const scope=v=>{if(mode!=='play'||paused||endT)return;if(v&&locked()){say(L10.locked);return}scoped=v;hintGun=false;if(v)S.click();hud()};
 const reload=()=>{if(mode!=='play'||paused||loading>0||ammo===MAG)return;loading=RELOAD;S.load();hud()};
 const shotAt=()=>{
   if(!scoped||paused||mode!=='play'||endT||loading>0)return;
-  if(!ammo){S.click();say('Üres a tár! Tölts újra.');return}
+  if(!ammo){S.click();say(L10.noAmmo);return}
   ammo--;kick=1;S.shot();const x=aim.x+sway(0),y=aim.y+sway(1);
   const cand=[...fws.filter(w=>w.st==='idle').map(w=>({w,d:w.held?w.o.y+1:w.y})),...ogres.filter(o=>!['away','dead'].includes(o.st)).map(o=>({o,d:o.y}))].sort((a,b)=>b.d-a.d);
   let hit=false;
@@ -456,7 +464,7 @@ const shotAt=()=>{
     else{const o=h.o,s=o.s,q=SQ[o.st]?22:0,dx=(x-o.x)*o.dir/s,dy=(y-o.y)/s;if((dx/46)**2+((dy+84-q)/50)**2<1||((dx-8)/36)**2+((dy+142-q)/36)**2<1||(Math.abs(dx)<30&&dy>-50&&dy<4)){hit=true;killO(o);break}}
   }
   if(!hit&&y>440)for(let i=0;i<14;i++)parts.push({x,y,vx:R(-70,70),vy:R(-170,-30),l:R(.3,.6),m:.6,c:'245,240,255',g:420,w:R(2,4)});
-  if(!ammo)setTimeout(()=>{if(mode==='play'&&!ammo&&!loading)say('Kifogyott a tár, tölts újra!')},350);
+  if(!ammo)setTimeout(()=>{if(mode==='play'&&!ammo&&!loading)say(L10.lastShot)},350);
   hud()};
 const sway=i=>i?sin(T*1.7+1)*2.2:sin(T*1.15)*2.8;
 
@@ -507,7 +515,7 @@ const drawPark=c=>{
     for(const p of parts)if(!p.smoke){c.strokeStyle=`rgba(${p.c},${clamp(p.l/p.m*1.5,0,1)})`;c.lineWidth=p.w;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*.045,p.y-p.vy*.045-.1);c.stroke()}
     for(const s of shells)glow(c,s.x,s.y,22,'255,225,170',.9);for(const g of glowAt)glow(c,g.x,g.y,70,'255,230,170',.9);c.restore();
     for(const s of shells)if(s.r)rocket(c,s.x,s.y+14);
-    c.textAlign='center';for(const p of pops){c.globalAlpha=clamp(2.6-p.t*2,0,1);c.font='800 44px "Baloo 2",sans-serif';c.lineWidth=9;c.lineJoin='round';c.strokeStyle='#1c1842';c.strokeText(p.s,p.x,p.y-p.t*42);c.fillStyle=p.col;c.fillText(p.s,p.x,p.y-p.t*42)}c.globalAlpha=1;
+    c.textAlign='center';for(const p of pops){c.globalAlpha=clamp(2.6-p.t*2,0,1);c.font='800 44px "Baloo 2","Nunito",sans-serif';c.lineWidth=9;c.lineJoin='round';c.strokeStyle='#1c1842';c.strokeText(p.s,p.x,p.y-p.t*42);c.fillStyle=p.col;c.fillText(p.s,p.x,p.y-p.t*42)}c.globalAlpha=1;
   }
   c.fillStyle='#ffffffd0';for(const f of snow){c.beginPath();c.arc(f.x,f.y,f.r,0,TAU);c.fill()}
 };
@@ -566,7 +574,7 @@ const draw=()=>{
     c.save();c.translate(V.x,V.y);c.scale(s,s);
     const[gx,gy,gs]=L.gun;c.save();c.translate(gx,gy);c.scale(gs,gs);
     const danger=!locked()&&fws.some(w=>w.st==='idle');if(danger)glow(c,0,-20,330,'255,220,160',.22+.1*sin(T*5));if(hover&&!locked()){c.scale(1.04,1.04)}drawGun(c,T);c.restore();
-    if(hintGun&&danger){const y=gy+(L===LAND?330:318)*gs,w=272;rr(c,gx-w/2,y,w,52,14,'#fff4e2');poly(c,[[gx-12,y+2],[gx,y-16],[gx+12,y+2]],'#fff4e2');c.fillStyle='#1c1842';c.font='700 27px "Baloo 2",sans-serif';c.textAlign='center';c.fillText('Kattints a puskára!',gx,y+35)}
+    if(hintGun&&danger){const y=gy+(L===LAND?330:318)*gs;c.font='700 27px "Baloo 2","Nunito",sans-serif';const w=c.measureText(L10.click).width+44;rr(c,gx-w/2,y,w,52,14,'#fff4e2');poly(c,[[gx-12,y+2],[gx,y-16],[gx+12,y+2]],'#fff4e2');c.fillStyle='#1c1842';c.font='700 27px "Baloo 2","Nunito",sans-serif';c.textAlign='center';c.fillText(L10.click,gx,y+35)}
     const[px,py,ps]=L.pet;drawPetAt(c,px,py,ps);c.restore();
     if(flash.a>.015){ // a szobát is bevilágítja
       const fx=V.x+(wx+ww*flash.x/PW)*s,fy=V.y+(wy+wh*.55)*s,r=Math.max(cw,ch)*1.05;flashCSS(c,fx,fy,r,flash.a*.6);
@@ -610,37 +618,45 @@ addEventListener('keyup',e=>keys.delete(e.key));
 const tap=(id,f)=>$(id).addEventListener('click',e=>{audio();f();if(e.detail)e.currentTarget.blur()});
 tap('bScope',()=>scope(true));tap('bBack',()=>scope(false));tap('bLoad',reload);tap('bPause',()=>setPause(true));tap('bCont',()=>setPause(false));tap('bQuit',()=>{$('pause').hidden=true;paused=false;gameOver()});
 $('bFire').addEventListener('pointerdown',e=>{e.preventDefault();audio();shotAt()});$('bFire').addEventListener('click',e=>{if(!e.detail)shotAt()});
-tap('bMute',()=>{muted=!muted;if(master)master.gain.value=muted?0:.5;$('bMute').textContent=muted?'Hang: ki':'Hang: be';$('bMute').setAttribute('aria-pressed',muted)});
+tap('bMute',()=>{muted=!muted;if(master)master.gain.value=muted?0:.5;$('bMute').textContent=muted?L10.soundOff:L10.soundOn;$('bMute').setAttribute('aria-pressed',muted)});
 const setPause=v=>{if(mode!=='play')return;paused=v;keys.clear();$('pause').hidden=!v;$('ctl').hidden=v;if(v)$('bCont').focus()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!paused)setPause(true)});
 
 /* ---------- közös ranglista (api/scores.js); ha nem érhető el, a játék nélküle is megy ---------- */
 const API='/api/scores';let gameId=null,online=false;
-const api=async body=>{const r=await fetch(API,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||''),{known:!!j.error});return j};
-const board=(top,me)=>{online=true;for(const id of['topA','topB']){const ol=$(id).querySelector('ol');ol.replaceChildren(...top.map((e,i)=>{const li=document.createElement('li'),n=document.createElement('i'),s=document.createElement('span'),b=document.createElement('b');n.textContent=i+1+'.';s.textContent=e.name;b.textContent=e.score;li.append(n,s,b);if(e.name===me)li.className='me';return li}));if(!top.length){const li=document.createElement('li');li.textContent='Még üres. Legyél te az első!';ol.append(li)}}$('topA').hidden=false};
+const api=async body=>{const r=await fetch(API,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),j=await r.json();if(!r.ok)throw new Error(j.error||'');return j};
+let lastTop=null;const board=(top,me)=>{online=true;lastTop=top;for(const id of['topA','topB']){const ol=$(id).querySelector('ol');ol.replaceChildren(...top.map((e,i)=>{const li=document.createElement('li'),n=document.createElement('i'),s=document.createElement('span'),b=document.createElement('b');n.textContent=i+1+'.';s.textContent=e.name;b.textContent=e.score;li.append(n,s,b);if(e.name===me)li.className='me';return li}));if(!top.length){const li=document.createElement('li');li.textContent=L10.empty;ol.append(li)}}$('topA').hidden=false};
 const loadBoard=()=>api().then(j=>board(j.top)).catch(()=>{});
 const startOnline=()=>{gameId=null;api({start:true}).then(j=>gameId=j.game).catch(()=>{})};
-const showSend=()=>{$('online').hidden=!online;$('send').hidden=!(gameId&&score>0);$('sendMsg').textContent=score>0?(gameId?'':'Ezt a játékot most nem lehet beküldeni.'):'Pozitív pontszámmal lehet felkerülni a ranglistára.'};
+const showSend=()=>{$('online').hidden=!online;$('send').hidden=!(gameId&&score>0);$('sendMsg').textContent=score>0?(gameId?'':L10.noSend):L10.positive};
 try{$('nick').value=localStorage.getItem('csendes-nev')||''}catch(e){}
-$('send').addEventListener('submit',async e=>{e.preventDefault();const name=$('nick').value.trim(),b=$('send').querySelector('button');if(!name){$('sendMsg').textContent='Írj be egy becenevet!';$('nick').focus();return}
-  b.disabled=true;$('sendMsg').textContent='Küldöm…';try{localStorage.setItem('csendes-nev',name)}catch(_){}
-  try{const j=await api({game:gameId,name,defused,frights:fr});gameId=null;$('send').hidden=true;board(j.top,j.name);$('sendMsg').textContent=j.best>score?`Ezen a néven már van jobb eredmény: ${j.best} pont.`:j.rank?`Felkerültél! Helyezésed: ${j.rank}.`:'Köszönjük, de ez most nem fért fel a listára.'}
-  catch(x){$('sendMsg').textContent=x.known?x.message:'Nem sikerült elküldeni, próbáld újra.'}b.disabled=false});
+$('send').addEventListener('submit',async e=>{e.preventDefault();const name=$('nick').value.trim(),b=$('send').querySelector('button');if(!name){$('sendMsg').textContent=L10.needNick;$('nick').focus();return}
+  b.disabled=true;$('sendMsg').textContent=L10.sending;try{localStorage.setItem('csendes-nev',name)}catch(_){}
+  try{const j=await api({game:gameId,name,defused,frights:fr});gameId=null;$('send').hidden=true;board(j.top,j.name);$('sendMsg').textContent=j.best>score?L10.hasBetter(j.best):j.rank?L10.placed(j.rank):L10.notPlaced}
+  catch(x){$('sendMsg').textContent=L10.err[x.message]||L10.sendFail}b.disabled=false});
 loadBoard();
 
 /* ---------- képernyők ---------- */
 const menuO={st:'walk',t:0,x:80,y:720,dir:1,s:1.05,ph:0,fw:{type:'raketa',x:0,y:0,s:1.05,held:true,st:'idle',lit:false}};menuO.fw.o=menuO;
-const begin=p=>{audio();pet=p||pet;reset();startOnline();mode='play';paused=false;$('start').hidden=$('over').hidden=true;$('hud').hidden=$('ctl').hidden=false;hud();size();say('Figyeld a parkot! Ogre bármikor feltűnhet.',3000)};
+const begin=p=>{audio();pet=p||pet;reset();startOnline();mode='play';paused=false;$('start').hidden=$('over').hidden=true;$('hud').hidden=$('ctl').hidden=false;hud();size();say(L10.watch,3000)};
 const gameOver=()=>{if(ended)return;ended=true;mode='over';scoped=false;endT=0;cv.style.cursor='default';S.end();$('hud').hidden=$('ctl').hidden=true;$('msg').classList.remove('on');
   let best=score;try{best=Math.max(score,+(localStorage.getItem('csendes-best')??score));localStorage.setItem('csendes-best',best)}catch(e){}
-  const lost=fr>=MAXF,n=pet==='cat'?'a cica':'a kutyus';$('goT').textContent=lost?`Tízszer ijedt meg ${n}`:'Mára ennyi';$('goP').textContent=lost?`Vége a játéknak: ${n} bebújt az ágy alá, és holnap délig elő sem jön.`:`Szép munka, ${n} hálás érte.`;
+  const lost=fr>=MAXF;$('goT').textContent=lost?L10.lostT[pet]:L10.quitT;$('goP').textContent=lost?L10.lost[pet]:L10.quitP[pet];
   const m=v=>String(v).replace('-','−');$('sS').textContent=m(score);$('sD').textContent=defused;$('sB').textContent=m(best);
   goF=lost?1:0;showSend();loadBoard().then(()=>{if(mode==='over')$('online').hidden=!online});$('over').hidden=false;$('over').scrollTop=0;size();$('bAgain').focus({preventScroll:true})};
 let goF=0;
 $('pDog').onclick=()=>begin('dog');$('pCat').onclick=()=>begin('cat');$('bAgain').onclick=()=>begin();$('bMenu').onclick=()=>{mode='menu';$('over').hidden=true;$('start').hidden=false;size()};
 const mini=(el,kind,f,j=0)=>{const c=el.getContext('2d');c.clearRect(0,0,el.width,el.height);c.save();c.translate(el.width/2,el.height-(f?6:4));const s=el.height/375;c.scale(s,s);drawPet(c,kind,T,f,j);c.restore()};
 $('calm').checked=matchMedia('(prefers-reduced-motion:reduce)').matches;
-reset();size();const rsz=new ResizeObserver(size);rsz.observe($('stage'));
+/* ---------- nyelvváltás ---------- */
+const setLang=(l,user)=>{lang=l;L10=L10N[l];document.documentElement.lang=l;document.title=L10.title;document.querySelector('meta[name=description]').content=L10.desc;
+  for(const e of document.querySelectorAll('[data-t]'))e.innerHTML=L10[e.dataset.t];
+  $('tips').innerHTML=L10.tips.map(x=>`<li>${x}</li>`).join('');$('nick').placeholder=L10.nick;$('nick').setAttribute('aria-label',L10.nickLabel);cv.setAttribute('aria-label',L10.stage);$('bMute').textContent=muted?L10.soundOff:L10.soundOn;
+  for(const b of $('langs').children)b.setAttribute('aria-pressed',b.lang===l);if(lastTop)board(lastTop);hud();
+  if(user){try{localStorage.setItem('csendes-nyelv',l)}catch(e){}}
+  if(user||new URLSearchParams(location.search).has('lang'))try{history.replaceState(null,'','/'+l)}catch(e){}};
+for(const [l,n] of LANGS){const b=document.createElement('button');b.lang=l;b.textContent=n;b.onclick=()=>setLang(l,true);$('langs').append(b)}
+reset();setLang(lang);size();const rsz=new ResizeObserver(size);rsz.observe($('stage'));
 const miniD=$('pDog').firstChild,miniC=$('pCat').firstChild;
 let last=performance.now();
 const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;if(!paused)step(dt);if(mode==='menu'){mini(miniD,'dog',0);mini(miniC,'cat',0)}if(mode==='over')mini($('goPet'),pet,goF,goF?0:1);else draw();requestAnimationFrame(loop)};
