@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
   <div class="f"><span data-t="score"></span> <b id="score">0</b></div>
   <div class="f"><span data-t="fright"></span> <span id="meter" role="img"></span></div>
   <div class="f"><span data-t="ogres"></span> <b id="ogres">1</b></div>
-  <div class="sp"><button id="bPause" data-t="pause"></button><button id="bMute" aria-pressed="false"></button></div>
+  <div class="sp"><button id="bExit" data-t="exit"></button><button id="bPause" data-t="pause"></button><button id="bMute" aria-pressed="false"></button></div>
 </header>
 <style>
 #stage{position:relative;overflow:hidden;grid-row:2}
@@ -127,7 +127,7 @@ form.send{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bot
     </div>
   </div></section>
   <section class="scr" id="lb" role="dialog" aria-modal="true" hidden><div><h2 data-t="board"></h2><p id="lbMsg" role="status"></p><div class="board" id="topA"><ol></ol></div><form class="send" id="sendB" hidden><input class="nick" id="nickB" maxlength="16" autocomplete="nickname"><button></button></form><div class="row"><button id="bLbClose" data-t="close"></button></div></div></section>
-  <section class="scr" id="pause" hidden><div><h2 data-t="pause"></h2><p data-t="pauseText"></p><div class="row"><button id="bCont" data-t="resume"></button><button id="bQuit" data-t="quit"></button></div></div></section>
+  <section class="scr" id="pause" hidden><div><h2 id="pauseT"></h2><p id="pauseP"></p><div class="row"><button id="bCont" data-t="resume"></button><button id="bRestart" data-t="restart"></button><button id="bQuit" data-t="quit"></button></div></div></section>
   <section class="scr" id="over" hidden><div>
     <canvas id="goPet" width="380" height="340"></canvas>
     <h2 id="goT"></h2><p id="goP"></p>
@@ -619,10 +619,10 @@ addEventListener('keydown',e=>{if(mode!=='play')return;const b=e.target.closest&
   if(e.key===' '){e.preventDefault();scoped?shotAt():scope(true)}else if(e.key==='Escape')scope(false);else if(e.key==='r'||e.key==='R')reload();else if(e.key==='p'||e.key==='P')setPause(!paused)});
 addEventListener('keyup',e=>keys.delete(e.key));
 const tap=(id,f)=>$(id).addEventListener('click',e=>{audio();f();if(e.detail)e.currentTarget.blur()});
-tap('bScope',()=>scope(true));tap('bBack',()=>scope(false));tap('bLoad',reload);tap('bPause',()=>setPause(true));tap('bCont',()=>setPause(false));tap('bQuit',()=>{$('pause').hidden=true;paused=false;gameOver()});
+tap('bScope',()=>scope(true));tap('bBack',()=>scope(false));tap('bLoad',reload);tap('bPause',()=>setPause(true));tap('bExit',()=>setPause(true,true));tap('bRestart',()=>{if(defused)saveBest();$('pause').hidden=true;cv.style.cursor='default';begin()});tap('bCont',()=>setPause(false));tap('bQuit',()=>{$('pause').hidden=true;paused=false;gameOver()});
 $('bFire').addEventListener('pointerdown',e=>{e.preventDefault();audio();shotAt()});$('bFire').addEventListener('click',e=>{if(!e.detail)shotAt()});
 tap('bMute',()=>{muted=!muted;if(master)master.gain.value=muted?0:.5;$('bMute').textContent=muted?L10.soundOff:L10.soundOn;$('bMute').setAttribute('aria-pressed',muted)});
-const setPause=v=>{if(mode!=='play')return;paused=v;keys.clear();$('pause').hidden=!v;$('ctl').hidden=v;if(v)$('bCont').focus()};
+const setPause=(v,leaving)=>{if(mode!=='play')return;if(v){$('pauseT').textContent=leaving?L10.exitT:L10.pause;$('pauseP').textContent=leaving?L10.exitText:L10.pauseText}paused=v;keys.clear();$('pause').hidden=!v;$('ctl').hidden=v;if(v)$('bCont').focus()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!paused)setPause(true)});
 
 /* ---------- közös ranglista (api/scores.js); ha nem érhető el, a játék nélküle is megy ---------- */
@@ -652,8 +652,9 @@ $('sendB').addEventListener('submit',e=>{e.preventDefault();send($('sendB'),$('l
 /* ---------- képernyők ---------- */
 const menuO={st:'walk',t:0,x:80,y:720,dir:1,s:1.05,ph:0,fw:{type:'raketa',x:0,y:0,s:1.05,held:true,st:'idle',lit:false}};menuO.fw.o=menuO;
 const begin=p=>{audio();pet=p||pet;reset();startOnline();mode='play';paused=false;$('start').hidden=$('over').hidden=true;$('hud').hidden=$('ctl').hidden=false;hud();size();say(L10.watch,3000)};
+const saveBest=()=>{let best=score;try{best=Math.max(score,+(localStorage.getItem('csendes-best')??score));localStorage.setItem('csendes-best',best)}catch(e){}return best};
 const gameOver=()=>{if(ended)return;ended=true;mode='over';scoped=false;endT=0;cv.style.cursor='default';S.end();$('hud').hidden=$('ctl').hidden=true;$('msg').classList.remove('on');
-  let best=score;try{best=Math.max(score,+(localStorage.getItem('csendes-best')??score));localStorage.setItem('csendes-best',best)}catch(e){}
+  const best=saveBest();
   const lost=fr>=MAXF;$('goT').textContent=lost?L10.lostT[pet]:L10.quitT;$('goP').textContent=lost?L10.lost[pet]:L10.quitP[pet];
   const m=v=>String(v).replace('-','−');$('sS').textContent=m(score);$('sD').textContent=defused;$('sB').textContent=m(best);
   goF=lost?1:0;showSend();loadBoard();$('over').hidden=false;$('over').scrollTop=0;size();$('bAgain').focus({preventScroll:true})};
