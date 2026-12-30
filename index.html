@@ -445,8 +445,9 @@ const updP=dt=>{
   p.flash=Math.max(0,p.flash-dt*4);
   if(at(12.7)){for(const q of ogres)if(q.st==='dead'){q.carried=true;q.x0=q.x;q.y0=q.y}fws=fws.filter(w=>w.lit||(w.o&&w.o.st!=='dead'))}
   const k=clamp((t-13)/2.2,0,1);if(t>12.7)for(const q of ogres)if(q.carried){const main=q===b;q.x=main?q.x0+(out-p.bx)*k:lerp(q.x0,out,k);q.y=lerp(q.y0,main?q.y0:p.by,k)-26*q.s*clamp((t-12.7)/.3,0,1)}
+  if(at(15.4))p.dead=ogres.filter(q=>q.st==='dead').length; // minden eltalált ogre helyett kettő jön
   if(at(15.4))ogres=ogres.filter(q=>q.st!=='dead');
-  if(t>19.2){police=null;count=Math.min(32,count*2);while(ogres.length<count)ogres.push(newO(R(.6,1.5)+ogres.length*R(.6,1.2)));say(L10.revenge(count),4200);hud()}
+  if(t>19.2){count=Math.min(32,count+police.dead);police=null;while(ogres.length<count)ogres.push(newO(R(.6,1.5)+ogres.length*R(.6,1.2)));say(L10.revenge(count),4200);hud()}
 };
 
 /* ---------- lövés ---------- */
@@ -459,13 +460,15 @@ const shotAt=()=>{
   const cand=[...fws.filter(w=>w.st==='idle').map(w=>({w,d:w.held?w.o.y+1:w.y})),...ogres.filter(o=>!['away','dead'].includes(o.st)).map(o=>({o,d:o.y}))].sort((a,b)=>b.d-a.d);
   let hit=false;
   for(const h of cand){
-    if(h.w){const w=h.w,s=w.s;if(Math.abs(x-w.x)<33*s+4&&y>w.y-(w.type==='raketa'?92:70)*s&&y<w.y+7){hit=true;shatter(w);S.smash();defused++;score+=PTS;joy=1.6;fear*=.4;pop(w.x,w.y-90*s,'+'+PTS,'#fff4e2');
+    if(h.w){const w=h.w,s=w.s;const[hw,hh]=HIT[w.type];if(Math.abs(x-w.x)<(hw+MARGIN)*s&&y>w.y-(hh+MARGIN)*s&&y<w.y+MARGIN){hit=true;shatter(w);S.smash();defused++;score+=PTS;joy=1.6;fear*=.4;pop(w.x,w.y-90*s,'+'+PTS,'#fff4e2');
       const o=w.o;if(o&&o.fw===w&&!['dead','away','flee'].includes(o.st)){o.fw=null;o.st='angry';o.t=0;setTimeout(S.grr,250)}break}}
-    else{const o=h.o,s=o.s,q=SQ[o.st]?22:0,dx=(x-o.x)*o.dir/s,dy=(y-o.y)/s;if((dx/46)**2+((dy+84-q)/50)**2<1||((dx-8)/36)**2+((dy+142-q)/36)**2<1||(Math.abs(dx)<30&&dy>-50&&dy<4)){hit=true;killO(o);break}}
+    else{const o=h.o,s=o.s,q=SQ[o.st]?22:0,dx=(x-o.x)*o.dir/s,dy=(y-o.y)/s;if((dx/54)**2+((dy+84-q)/56)**2<1||((dx-5)/42)**2+((dy+148-q)/46)**2<1||(Math.abs(dx)<38&&dy>-60&&dy<8)){hit=true;killO(o);break}}
   }
   if(!hit&&y>440)for(let i=0;i<14;i++)parts.push({x,y,vx:R(-70,70),vy:R(-170,-30),l:R(.3,.6),m:.6,c:'245,240,255',g:420,w:R(2,4)});
   if(!ammo)setTimeout(()=>{if(mode==='play'&&!ammo&&!loading)say(L10.lastShot)},350);
   hud()};
+// találati méretek: tűzijáték [fél szélesség, magasság] + ráhagyás; az ogre a rajzánál kicsit nagyobb
+const HIT={raketa:[13,90],telep:[29,38],romai:[18,62],petarda:[28,38],vulkan:[23,60]},MARGIN=6;
 const sway=i=>i?sin(T*1.7+1)*2.2:sin(T*1.15)*2.8;
 
 /* ---------- léptetés ---------- */
