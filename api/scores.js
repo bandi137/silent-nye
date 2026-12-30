@@ -1,7 +1,8 @@
 // Közös ranglista: GET = legjobb 10, POST {start:true} = játék kezdete, POST {game,name,defused,frights} = eredmény beküldése.
 // A hibák kódként mennek vissza (name, used, invalid, busy, down), a szövegük az i18n.js-ben van.
-// Az adatbázis (Upstash Redis) címét és kulcsát a Vercel környezeti változóiból veszi.
+// Az adatbázis (Redis vagy Upstash Redis) címét és kulcsát a Vercel környezeti változóiból veszi.
 import { createHash, randomUUID } from 'node:crypto';
+import { createClient } from 'redis';
 
 const KEY = 'csendes:ranglista';   // rendezett halmaz: becenév -> legjobb pontszám
 const KEEP = 200;                  // ennyi nevet őrzünk meg
@@ -12,10 +13,27 @@ const env = end => process.env[Object.keys(process.env).find(k => k.endsWith(end
 // reason: titkot nem tartalmazó jelzés a hibakereséshez
 const fail = (msg, reason) => Object.assign(new Error(msg), { reason });
 
+// Közvetlen kapcsolat a REDIS_URL címre; a kapcsolatot a kérések között megtartjuk
+let client;
+async function direct(cmds) {
+  const url = env('REDIS_URL') || env('KV_URL');
+  if (!url) throw fail('Nincs bekötve az adatbázis (hiányzó környezeti változók).', 'no-database');
+  if (client && client.done && !client.c.isReady) client = null; // megszakadt: új kapcsolat
+  if (!client) {
+    const c = createClient({ url, RESP: 2, socket: { connectTimeout: 5000, reconnectStrategy: false } });
+    c.on('error', e => console.error('redis:', e.message));
+    const mine = client = { c, done: false };
+    mine.ready = c.connect().then(() => { mine.done = true; }, e => { if (client === mine) client = null; throw e; });
+  }
+  const { c, ready } = client;
+  await ready;
+  return Promise.all(cmds.map(a => c.sendCommand(a.map(String))));
+}
+
 async function redis(...cmds) {
   const url = env('KV_REST_API_URL') || env('REDIS_REST_URL');
   const token = env('KV_REST_API_TOKEN') || env('REDIS_REST_TOKEN');
-  if (!url || !token) throw fail('Nincs bekötve az adatbázis (hiányzó környezeti változók).', env('REDIS_URL') || env('KV_URL') ? 'no-rest-api' : 'no-database');
+  if (!url || !token) return direct(cmds);
   const r = await fetch(url.replace(/\/$/, '') + '/pipeline', {
     method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds)
   });
@@ -24,7 +42,7 @@ async function redis(...cmds) {
 }
 
 const TOP = ['ZRANGE', KEY, 0, 9, 'REV', 'WITHSCORES'];
-const rows = a => { const o = []; for (let i = 0; i < a.length; i += 2) o.push({ name: String(a[i]), score: Number(a[i + 1]) }); return o; };
+const rows = list => { const a = list.flat(), o = []; for (let i = 0; i < a.length; i += 2) o.push({ name: String(a[i]), score: Number(a[i + 1]) }); return o; };
 const cleanName = s => typeof s === 'string' ? s.normalize('NFC').replace(/[^\p{L}\p{N} ._\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim() : '';
 const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 

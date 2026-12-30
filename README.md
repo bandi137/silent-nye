@@ -34,12 +34,12 @@ A szövegek az `i18n.js` fájlban módosíthatók. A ranglista minden nyelvnél 
 A játék ekkor már megy, csak a ranglista nem látszik.
 
 ### 2. Adatbázis
-1. A projekten belül nyisd meg a **Storage** fület, és válaszd az **Upstash → Redis** lehetőséget, ingyenes (Free) csomaggal.
+1. A projekten belül nyisd meg a **Storage** fület, és válaszd a **Redis** vagy az **Upstash → Redis** lehetőséget, ingyenes (Free) csomaggal. Mindkettővel működik.
 2. Régiónak európait válassz (például Frankfurt).
 3. Kösd a projekthez (**Connect Project**), legalább a **Production** környezethez.
 4. **Deployments** fül → a legfelső sor `…` menüje → **Redeploy**. Enélkül a játék nem látja az adatbázist.
 
-Kulcsot sehova nem kell bemásolni, a Vercel magától beállítja (`KV_REST_API_URL`, `KV_REST_API_TOKEN`).
+Kulcsot sehova nem kell bemásolni, a Vercel magától beállítja (`REDIS_URL`, illetve Upstashnél `KV_REST_API_URL` és `KV_REST_API_TOKEN`).
 
 ### 3. Ellenőrzés
 - Nyisd meg a `https://silent-nye.vercel.app/api/scores` címet. Ha ezt látod: `{"top":[]}`, minden rendben.
@@ -49,7 +49,7 @@ Kulcsot sehova nem kell bemásolni, a Vercel magától beállítja (`KV_REST_API
 Az `index.html` és a nyelvi mappák `og:` soraiban a `silent-nye.vercel.app` címet írd át. Csak a megosztási előnézetet érinti.
 
 ## Név törlése a ranglistáról
-Az Upstash felületén, a **Data Browser** alatt nyisd meg a `csendes:ranglista` kulcsot, és töröld a nevet. A teljes kulcs törlésével a ranglista nulláról indul.
+A Vercel **Storage** füléről megnyitott adatbázis böngészőjében (Redisnél Redis Insight, Upstashnél Data Browser) nyisd meg a `csendes:ranglista` kulcsot, és töröld a nevet. A teljes kulcs törlésével a ranglista nulláról indul.
 
 ## Beágyazás WordPressbe
 „Egyéni HTML” blokkba:
